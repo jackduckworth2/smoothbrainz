@@ -46,7 +46,7 @@
 
     <string name="feature_settings_impl_top_app_bar_action_icon_description">Settings</string>
     <string name="feature_settings_impl_top_app_bar_navigation_icon_description">Search</string>
-    <string name="feature_settings_impl_title">Settings</string>
+    <string name="feature_settings_impl_title">Appearance</string>
     <string name="feature_settings_impl_loading">Loading…</string>
     <string name="feature_settings_impl_about">About</string>
     <string name="feature_settings_impl_privacy_policy">Privacy policy</string>
@@ -64,5 +64,16 @@
     <string name="feature_settings_impl_dynamic_color_yes">Yes</string>
     <string name="feature_settings_impl_dynamic_color_no">No</string>
     <string name="feature_settings_impl_dismiss_dialog_button_text">OK</string>
+
+    <string name="feature_lb_settings_impl_title">Listenbrainz Token</string>
+    <string name="feature_lb_settings_impl_loading">Loading…</string>
+    <string name="feature_lb_settings_impl_textfield_token_placeholder">Paste Listenbrainz token</string>
+    <string name="feature_lb_settings_impl_textfield_token_name">Token</string>
+    <string name="feature_lb_settings_impl_button_paste_name">Paste</string>
+    <string name="feature_lb_settings_impl_button_find_name">Find</string>
+    <string name="feature_lb_settings_impl_button_save_name">Save</string>
+    <string name="feature_lb_settings_impl_button_verifying_name">Verifying</string>
+    <string name="feature_lb_settings_impl_button_verify_name">Verify</string>
+    <string name="feature_lb_settings_impl_dismiss_dialog_button_text">OK</string>
 
 </resources>

@@ -1,4 +1,4 @@
-package com.krassoc.smoothbrainz.ui.featuresettings.impl
+package com.krassoc.smoothbrainz.ui.settingsAppearance.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,17 +12,15 @@ import kotlin.time.Duration.Companion.seconds
 import com.krassoc.smoothbrainz.model.repo.IUserDataRepository
 import com.krassoc.smoothbrainz.model.data.DarkThemeConfig
 import com.krassoc.smoothbrainz.model.data.ThemeBrand
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsUiState.Loading
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsUiState.Success
 
-class SettingsViewModel (
+class SettingsAppearanceViewModel (
     private val userDataRepository: IUserDataRepository,
 ) : ViewModel() {
-    val settingsUiState: StateFlow<SettingsUiState> =
+    val settingsUiState: StateFlow<SettingsAppearanceUiState> =
         userDataRepository.userData
             .map { userData ->
-                Success(
-                    settings = UserEditableSettings(
+                SettingsAppearanceUiState.Success(
+                    settings = UserEditableAppearanceSettings(
                         brand = userData.themeBrand,
                         useDynamicColor = userData.useDynamicColor,
                         darkThemeConfig = userData.darkThemeConfig,
@@ -32,7 +30,7 @@ class SettingsViewModel (
             .stateIn(
                 scope = viewModelScope,
                 started = WhileSubscribed(5.seconds.inWholeMilliseconds),
-                initialValue = Loading,
+                initialValue = SettingsAppearanceUiState.Loading,
             )
 
     fun updateThemeBrand(themeBrand: ThemeBrand) {
@@ -57,13 +55,13 @@ class SettingsViewModel (
 /**
  * Represents the settings which the user can edit within the app.
  */
-data class UserEditableSettings(
+data class UserEditableAppearanceSettings(
     val brand: ThemeBrand,
     val useDynamicColor: Boolean,
     val darkThemeConfig: DarkThemeConfig,
 )
 
-sealed interface SettingsUiState {
-    data object Loading : SettingsUiState
-    data class Success(val settings: UserEditableSettings) : SettingsUiState
+sealed interface SettingsAppearanceUiState {
+    data object Loading : SettingsAppearanceUiState
+    data class Success(val settings: UserEditableAppearanceSettings) : SettingsAppearanceUiState
 }

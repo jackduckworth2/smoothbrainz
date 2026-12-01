@@ -1,6 +1,4 @@
-@file:Suppress("ktlint:standard:max-line-length")
-
-package com.krassoc.smoothbrainz.ui.featuresettings.impl
+package com.krassoc.smoothbrainz.ui.settingsAppearance.impl
 
 //import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -26,6 +24,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -33,11 +34,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-//import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import org.koin.compose.viewmodel.koinViewModel
 
 import com.krassoc.smoothbrainz.model.data.DarkThemeConfig
@@ -49,18 +50,17 @@ import com.krassoc.smoothbrainz.model.data.ThemeBrand.ANDROID
 import com.krassoc.smoothbrainz.model.data.ThemeBrand.DEFAULT
 import com.krassoc.smoothbrainz.R
 import com.krassoc.smoothbrainz.ui.component.AppTextButton
+import com.krassoc.smoothbrainz.ui.settingsListenbrainz.impl.UserEditableLBSettings
 import com.krassoc.smoothbrainz.ui.theme.MyApplicationTheme
 import com.krassoc.smoothbrainz.ui.theme.supportsDynamicTheming
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsUiState.Loading
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsUiState.Success
 
 @Composable
-fun SettingsDialog(
+fun SettingsAppearancePanel(
     onDismiss: () -> Unit,
-    viewModel: SettingsViewModel = koinViewModel(),
+    viewModel: SettingsAppearanceViewModel = koinViewModel(),
 ) {
     val settingsUiState by viewModel.settingsUiState.collectAsStateWithLifecycle()
-    SettingsDialog(
+    SettingsAppearancePanel(
         onDismiss = onDismiss,
         settingsUiState = settingsUiState,
         onChangeThemeBrand = viewModel::updateThemeBrand,
@@ -70,8 +70,8 @@ fun SettingsDialog(
 }
 
 @Composable
-fun SettingsDialog(
-    settingsUiState: SettingsUiState,
+fun SettingsAppearancePanel(
+    settingsUiState: SettingsAppearanceUiState,
     supportDynamicColor: Boolean = supportsDynamicTheming(),
     onDismiss: () -> Unit,
     onChangeThemeBrand: (themeBrand: ThemeBrand) -> Unit,
@@ -101,14 +101,14 @@ fun SettingsDialog(
             HorizontalDivider()
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 when (settingsUiState) {
-                    Loading -> {
+                    SettingsAppearanceUiState.Loading -> {
                         Text(
                             text = stringResource(R.string.feature_settings_impl_loading),
                             modifier = Modifier.padding(vertical = 16.dp),
                         )
                     }
 
-                    is Success -> {
+                    is SettingsAppearanceUiState.Success -> {
                         SettingsPanel(
                             settings = settingsUiState.settings,
                             supportDynamicColor = supportDynamicColor,
@@ -141,7 +141,7 @@ fun SettingsDialog(
 // [ColumnScope] is used for using the [ColumnScope.AnimatedVisibility] extension overload composable.
 @Composable
 private fun ColumnScope.SettingsPanel(
-    settings: UserEditableSettings,
+    settings: UserEditableAppearanceSettings,
     supportDynamicColor: Boolean,
     onChangeThemeBrand: (themeBrand: ThemeBrand) -> Unit,
     onChangeDynamicColorPreference: (useDynamicColor: Boolean) -> Unit,
@@ -281,10 +281,10 @@ private fun LinksPanel() {
 @Composable
 private fun PreviewSettingsDialog() {
     MyApplicationTheme() {
-        SettingsDialog(
+        SettingsAppearancePanel(
             onDismiss = {},
-            settingsUiState = Success(
-                UserEditableSettings(
+            settingsUiState = SettingsAppearanceUiState.Success(
+                UserEditableAppearanceSettings(
                     brand = DEFAULT,
                     darkThemeConfig = FOLLOW_SYSTEM,
                     useDynamicColor = false,
@@ -301,9 +301,9 @@ private fun PreviewSettingsDialog() {
 @Composable
 private fun PreviewSettingsDialogLoading() {
     MyApplicationTheme() {
-        SettingsDialog(
+        SettingsAppearancePanel(
             onDismiss = {},
-            settingsUiState = Loading,
+            settingsUiState = SettingsAppearanceUiState.Loading,
             onChangeThemeBrand = {},
             onChangeDynamicColorPreference = {},
             onChangeDarkThemeConfig = {},

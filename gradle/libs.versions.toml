@@ -1,6 +1,6 @@
 [versions]
 accompanist = "0.37.3"
-androidGradlePlugin = "9.5.2"
+androidGradlePlugin = "9.5.3"
 androidxComposeMaterial3Adaptive = "1.3.0"
 androidxComposeMaterial3AdaptiveNavigation3 = "1.3.0"
 androidxComposeRuntimeTracing = "1.13.0"

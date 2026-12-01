@@ -1,24 +1,17 @@
 package com.krassoc.smoothbrainz.ui.featuresettings.impl
 
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 
-import com.krassoc.smoothbrainz.model.data.DarkThemeConfig.DARK
-import com.krassoc.smoothbrainz.model.data.ThemeBrand.ANDROID
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsUiState.Loading
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsUiState.Success
+import com.krassoc.smoothbrainz.ui.settingsAppearance.impl.SettingsAppearanceViewModel
 
 class SettingsViewModelTest {
 
     //private val userDataRepository = TestUserDataRepository()
 
-    private lateinit var viewModel: SettingsViewModel
+    private lateinit var viewModel: SettingsAppearanceViewModel
 
     @Before
     fun setup() {

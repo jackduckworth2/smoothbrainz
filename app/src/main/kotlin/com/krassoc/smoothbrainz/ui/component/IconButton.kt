@@ -110,3 +110,53 @@ object AppIconButtonDefaults {
     // IconToggleButton disabled container alpha not exposed by IconButtonDefaults
     const val DISABLED_ICON_BUTTON_CONTAINER_ALPHA = 0.12f
 }
+
+/**
+ * Now in Android toggle button with icon and checked icon content slots. Wraps Material 3
+ * [IconButton].
+ *
+ * @param modifier Modifier to be applied to the toggle button.
+ * @param enabled Controls the enabled state of the toggle button. When `false`, this toggle button
+ * will not be clickable and will appear disabled to accessibility services.
+ * @param icon The icon content to show when unchecked.
+ */
+@Composable
+fun AppIconButton(
+    iconId: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        //shape = ,
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.onBackground.copy(
+                    alpha = AppIconButtonDefaults.DISABLED_ICON_BUTTON_CONTAINER_ALPHA,
+                ),
+        ),
+    ) {
+        Icon(
+            painter = painterResource(iconId),
+            contentDescription = description
+        )
+    }
+}
+
+@ThemePreviews
+@Composable
+fun AppIconButtonPreview() {
+    MyApplicationTheme {
+        AppIconButton(
+            iconId = MyIcons.PasteContent,
+            onClick = { },
+            description = "Paste",
+        )
+    }
+}
+

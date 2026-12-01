@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,13 +33,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +47,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import kotlin.text.get
 
 import com.krassoc.smoothbrainz.ui.AppState
 import com.krassoc.smoothbrainz.ui.component.Background
@@ -62,7 +57,7 @@ import com.krassoc.smoothbrainz.ui.feature1.api.Feature1NavKey
 import com.krassoc.smoothbrainz.ui.feature1.impl.navigation.feature1Entry
 import com.krassoc.smoothbrainz.ui.feature2.impl.navigation.feature2Entry
 import com.krassoc.smoothbrainz.ui.feature3.impl.navigation.feature3Entry
-import com.krassoc.smoothbrainz.ui.featuresettings.impl.SettingsDialog
+import com.krassoc.smoothbrainz.ui.settingsListenbrainz.impl.SettingsListenbrainzPanel
 import com.krassoc.smoothbrainz.ui.icon.MyIcons
 import com.krassoc.smoothbrainz.R
 import com.krassoc.smoothbrainz.ui.theme.GradientColors
@@ -129,7 +124,7 @@ internal fun App(
     //    .collectAsStateWithLifecycle()
 
     if (showSettingsDialog) {
-        SettingsDialog(
+        SettingsListenbrainzPanel(
             onDismiss = { onSettingsDismissed() },
             )
     }
