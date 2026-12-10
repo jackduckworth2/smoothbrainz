@@ -138,9 +138,13 @@ private fun ColumnScope.SettingsPanel(
     viewModel: SettingsListenbrainzViewModel
     //onChangeToken: (token: String, username: String) -> Unit,
 ) {
+    val token            = rememberTextFieldState(settings.token?:"")
+    var username         by remember { mutableStateOf(settings.username?:"") }
     var tokenStatus      by remember { mutableStateOf(TokenStatus.EMPTY) }
-    val token            = rememberTextFieldState()
-    var username         by remember { mutableStateOf("") }
+    if (token.text.length >0) {
+        tokenStatus = TokenStatus.UNVERIFIED
+    }
+
     val scope            = rememberCoroutineScope()
     val clipboardManager = LocalClipboard.current.nativeClipboardManager
     val context          = LocalContext.current

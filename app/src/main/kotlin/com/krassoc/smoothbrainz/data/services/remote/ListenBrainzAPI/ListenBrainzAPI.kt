@@ -7,6 +7,7 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
@@ -16,11 +17,15 @@ import io.ktor.http.URLProtocol
 import kotlinx.serialization.SerializationException
 
 import com.krassoc.smoothbrainz.model.services.IListenBrainzAPI
-import com.krassoc.smoothbrainz.data.services.remote.ListenBrainzAPI.Serializable.TokenValidationSerializable
+import com.krassoc.smoothbrainz.data.services.remote.ListenBrainzAPI.Serializable.PlaylistList as PlaylistListSerializable
+import com.krassoc.smoothbrainz.data.services.remote.ListenBrainzAPI.Serializable.TokenValidation as TokenValidationSerializable
 import com.krassoc.smoothbrainz.data.services.remote.ListenBrainzAPI.Serializable.toEntity
+import com.krassoc.smoothbrainz.model.data.ListenBrainzAPI.PlaylistList
 import com.krassoc.smoothbrainz.model.data.ListenBrainzAPI.TokenValidation
 import com.krassoc.smoothbrainz.model.repo.INetworkMonitor
 import com.krassoc.smoothbrainz.model.repo.IListenbrainzUserSettings
+import io.ktor.http.Parameters
+import io.ktor.http.parameters
 
 /*
 Maybe I'm stupid duh but it looks like kotlin doesn't let you access string resources outside of
@@ -44,17 +49,9 @@ class ListenBrainzAPI (
 ) : IListenBrainzAPI {
     private val userAgent = "$APP_NAME/$APP_VERSION ( $APP_EMAIL )" //User-Agent: YourAppName/1.0 ( your-email@example.com )
     override suspend fun verifyToken(token: String) : Result<TokenValidation> {
-        val httpClient            = networkMonitor.httpClient
         val url                   = buildUrl("validate-token")
         return try {
-            val httpResponse = httpClient.get(url) {
-                headers {
-                    append(HttpHeaders.Authorization, "Token $token")
-                    append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-                    append(HttpHeaders.Accept, ContentType.Application.Json.toString())
-                    append(HttpHeaders.UserAgent, userAgent)
-                }
-            }
+            val httpResponse = getHttpResponse (url, token)
             val res : TokenValidationSerializable = httpResponse.body<TokenValidationSerializable>()
             if (res.valid) {
                 checkNewRateLimit (httpResponse.headers)
@@ -73,18 +70,66 @@ class ListenBrainzAPI (
             Result.failure(Exception("Exception $e"))
         }
     }
+    override suspend fun getUserPlaylists (username: String, token: String, offset: Int, count: Int) : Result<PlaylistList> {
+        return getPlaylists (username, token, offset, count, false)
+    }
+    override suspend fun getCreatedForYouPlaylists (username: String, token: String, offset: Int, count: Int) : Result<PlaylistList> {
+        return getPlaylists (username, token, offset, count, true)
+    }
+    private suspend fun getPlaylists (username: String, token: String, offset: Int, count: Int, createdForYou: Boolean) : Result<PlaylistList> {
+        val request = if (createdForYou) listOf("user", username, "playlists", "createdfor") else listOf("user", username, "playlists")
+        val params  = parameters {
+            append("offset", offset.toString())
+            append("count", count.toString())
+        }
+        val url     = buildUrl(request, params)
+        return try {
+            val httpResponse = getHttpResponse(url, token)
+            if (httpResponse.status.value == 200) {
+                checkNewRateLimit (httpResponse.headers)  // store x-rate limit details
+            }
+            val res : PlaylistListSerializable = httpResponse.body<PlaylistListSerializable>()
+            Result.success(res.toEntity())
+        } catch (e: RedirectResponseException) { //3xx
+            Result.failure(Exception("RedirectResponseException $e"))
+        } catch (e: ClientRequestException) {    //4xx
+            Result.failure(Exception("ClientRequestException $e"))
+        } catch (e: ServerResponseException) {   //5xx
+            Result.failure(Exception("ServerResponseException $e"))
+        } catch (e: SerializationException) {
+            Result.failure(Exception("SerializationException  $e"))
+        } catch (e: Exception) {
+            Result.failure(Exception("Exception $e"))
+        }
+    }
+    private suspend fun getHttpResponse (url: Url, token: String) : HttpResponse {
+        val httpClient            = networkMonitor.httpClient
+        return httpClient.get(url) {
+            headers {
+                append(HttpHeaders.Authorization, "Token $token")
+                append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                append(HttpHeaders.Accept, ContentType.Application.Json.toString())
+                append(HttpHeaders.UserAgent, userAgent)
+            }
+        }
+    }
     private fun buildUrl (request: String) : Url {
-        val urlBuilder = URLBuilder(            protocol = URLProtocol.HTTPS,
-            host= BASE_URL,
-            pathSegments = listOf(API_VERSION, request)
+        return buildUrl (listOf(request), Parameters.Empty)
+    }
+    private fun buildUrl (request: List<String>, params: Parameters) : Url {
+        val urlBuilder = URLBuilder(
+            protocol     = URLProtocol.HTTPS,
+            host         = BASE_URL,
+            pathSegments = listOf(API_VERSION) + request,
+            parameters   = params
         )
         return urlBuilder.build() //.toString()
     }
     private fun checkNewRateLimit (headers: Headers) {
-        val limitStr     =  headers.get ("X-RateLimit-Limit")
-        val remainingStr =  headers.get ("X-RateLimit-Remaining")
-        val resetInStr   =  headers.get ("X-RateLimit-Reset-In")
-        val resetStr     =  headers.get ("X-RateLimit-Reset")
+        val limitStr     = headers["X-RateLimit-Limit"]
+        val remainingStr = headers["X-RateLimit-Remaining"]
+        val resetInStr   = headers["X-RateLimit-Reset-In"]
+        val resetStr     = headers["X-RateLimit-Reset"]
         if ( (limitStr != null) &&  (remainingStr != null) &&  (resetInStr != null) &&  (resetStr != null) ) {
             val limit      = limitStr.toIntOrNull()
             val remaining  = remainingStr.toIntOrNull()

@@ -36,8 +36,6 @@ class SharedPreferencesService (
         } ?: DarkThemeConfig.FOLLOW_SYSTEM
         val useDynamicColor      = prefs.getBoolean("useDynamicColor",      true)
         val shouldHideOnboarding = prefs.getBoolean("shouldHideOnboarding", false)
-        val listenBrainzToken    = prefs.getString("listenBrainzToken", null)
-        val listenBrainzUsername = prefs.getString("listenBrainzUsername", null)
         return UserData(
             themeBrand,
             darkThemeConfig,

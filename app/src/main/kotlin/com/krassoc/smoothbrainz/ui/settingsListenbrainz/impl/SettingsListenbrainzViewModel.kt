@@ -2,9 +2,6 @@ package com.krassoc.smoothbrainz.ui.settingsListenbrainz.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.krassoc.smoothbrainz.data.services.remote.ListenBrainzAPI.Serializable.TokenValidationSerializable
-import com.krassoc.smoothbrainz.data.services.remote.ListenBrainzAPI.Serializable.toEntity
-import com.krassoc.smoothbrainz.model.data.ListenBrainzAPI.TokenValidation
 import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -14,15 +11,6 @@ import kotlin.time.Duration.Companion.seconds
 
 import com.krassoc.smoothbrainz.model.repo.IListenbrainzUserSettings
 import com.krassoc.smoothbrainz.model.services.IListenBrainzAPI
-import io.ktor.client.call.body
-import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.plugins.RedirectResponseException
-import io.ktor.client.plugins.ServerResponseException
-import io.ktor.client.request.get
-import io.ktor.client.request.headers
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import kotlinx.serialization.SerializationException
 
 class SettingsListenbrainzViewModel (
     private val listenbrainzUserSettings: IListenbrainzUserSettings,
@@ -51,7 +39,7 @@ class SettingsListenbrainzViewModel (
         }
     }
 
-    suspend fun verifyToken(token: String) : Result<TokenValidation> {
+    suspend fun verifyToken(token: String) : Result<com.krassoc.smoothbrainz.model.data.ListenBrainzAPI.TokenValidation> {
         return listenbrainzAPI.verifyToken(token)
     }
 }
