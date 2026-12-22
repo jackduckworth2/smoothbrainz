@@ -13,7 +13,7 @@ import com.krassoc.smoothbrainz.model.data.UserData
 import com.krassoc.smoothbrainz.model.services.IUserPreferencesService
 
 @Singleton
-class SharedPreferencesService (
+class SharedPreferencesServiceImpl (
     private val context: Context
 ) : IUserPreferencesService {
     private val prefs = context.getSharedPreferences("_settings", Context.MODE_PRIVATE)

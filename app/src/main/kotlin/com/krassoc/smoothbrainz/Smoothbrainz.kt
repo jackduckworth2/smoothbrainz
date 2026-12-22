@@ -7,6 +7,8 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.context.startKoin
 
 import com.krassoc.smoothbrainz.di.appModule
+import org.koin.android.ext.koin.androidLogger
+import org.koin.core.logger.Level
 
 class Smoothbrainz : Application()
 {
@@ -15,6 +17,7 @@ class Smoothbrainz : Application()
 
         startKoin {
             androidContext(this@Smoothbrainz)
+            //androidLogger(Level.DEBUG)
             modules(appModule)
             workManagerFactory()
         }

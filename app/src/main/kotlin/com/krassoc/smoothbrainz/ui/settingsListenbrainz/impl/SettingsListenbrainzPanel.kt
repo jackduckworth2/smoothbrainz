@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.nativeClipboardManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,10 +62,10 @@ fun SettingsListenbrainzPanel(
     onDismiss: () -> Unit,
     viewModel: SettingsListenbrainzViewModel = koinViewModel(),
 ) {
-    val settingsUiState by viewModel.settingsUiState.collectAsStateWithLifecycle()
+    val settingsLBUiState by viewModel.settingsLBUiState.collectAsStateWithLifecycle()
     SettingsListenbrainzPanel(
         onDismiss = onDismiss,
-        settingsUiState = settingsUiState,
+        settingsLBUiState = settingsLBUiState,
         viewModel = viewModel
         //onChangeToken = viewModel::updateToken,
     )
@@ -74,7 +73,7 @@ fun SettingsListenbrainzPanel(
 
 @Composable
 fun SettingsListenbrainzPanel(
-    settingsUiState: SettingsListenbrainzUiState,
+    settingsLBUiState: SettingsListenbrainzUiState,
     onDismiss: () -> Unit,
     viewModel: SettingsListenbrainzViewModel
     //onChangeToken: (token: String, username: String) -> Unit,
@@ -101,7 +100,7 @@ fun SettingsListenbrainzPanel(
         text = {
             HorizontalDivider()
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                when (settingsUiState) {
+                when (settingsLBUiState) {
                     SettingsListenbrainzUiState.Loading -> {
                         Text(
                             text = stringResource(R.string.feature_lb_settings_impl_loading),
@@ -111,7 +110,7 @@ fun SettingsListenbrainzPanel(
 
                     is SettingsListenbrainzUiState.Success -> {
                         SettingsPanel(
-                            settings = settingsUiState.settings,
+                            settings = settingsLBUiState.settings,
                             viewModel = viewModel
                             //onChangeToken = onChangeToken,
                         )

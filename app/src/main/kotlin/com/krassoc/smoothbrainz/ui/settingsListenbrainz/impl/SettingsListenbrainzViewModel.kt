@@ -9,21 +9,21 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-import com.krassoc.smoothbrainz.model.repo.IListenbrainzUserSettings
+import com.krassoc.smoothbrainz.model.repo.IListenbrainzRepo
 import com.krassoc.smoothbrainz.model.services.IListenBrainzAPI
 
 class SettingsListenbrainzViewModel (
-    private val listenbrainzUserSettings: IListenbrainzUserSettings,
+    private val listenbrainzRepo: IListenbrainzRepo,
     private val listenbrainzAPI : IListenBrainzAPI
 
 ) : ViewModel() {
-    val settingsUiState: StateFlow<SettingsListenbrainzUiState> =
-        listenbrainzUserSettings.userSettings
+    val settingsLBUiState: StateFlow<SettingsListenbrainzUiState> =
+        listenbrainzRepo.userSettings
             .map { userSettings ->
                 SettingsListenbrainzUiState.Success(
                     settings = UserEditableLBSettings(
-                        token = userSettings.listenBrainzToken,
-                        username = userSettings.listenBrainzUsername,
+                        token = userSettings.token,
+                        username = userSettings.username,
                     ),
                 )
             }
@@ -34,8 +34,11 @@ class SettingsListenbrainzViewModel (
             )
 
     fun updateToken(token: String, username: String) {
+        if ( (settingsLBUiState.value is SettingsListenbrainzUiState.Success) )
+            if ((settingsLBUiState.value as SettingsListenbrainzUiState.Success).settings.token == token)
+                return
         viewModelScope.launch {
-            listenbrainzUserSettings.setListenBrainzUserAccount(token, username)
+            listenbrainzRepo.setUserAccount(token, username)
         }
     }
 
@@ -54,6 +57,5 @@ data class UserEditableLBSettings(
 
 sealed interface SettingsListenbrainzUiState {
     data object Loading : SettingsListenbrainzUiState
-    data class Success(val settings: UserEditableLBSettings) :
-        SettingsListenbrainzUiState
+    data class Success(val settings: UserEditableLBSettings) : SettingsListenbrainzUiState
 }
